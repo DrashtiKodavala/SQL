@@ -95,6 +95,18 @@ INSERT INTO customers (
  '9090909090', '8080808080', '022-445566',
  100.00, 103);
 
+ INSERT INTO customers (
+	cust_id, first_name, last_name, birth_date, join_date,
+    city, state_name, street,
+    main_phone_num, secondory_phone_num, fax,
+    monthly_discount, pack_id
+)
+ VALUES
+(5, 'Aman', 'Agarval', '1980-03-12', '2025-03-18',
+ 'Mumbai', 'Maharashtra', 'Andheri East',
+ '9090909090', '8080808080', '022-445566',
+ 100.00, 103);
+
 SELECT * FROM pack_grades;
 SELECT * FROM packages;
 SELECT * FROM sectors;
@@ -377,3 +389,133 @@ SELECT * FROM customers;
 	FROM packages
 	WHERE speed > 8
 	GROUP BY speed;
+
+--Exercise
+--1 Display the first name, last name, city and state for all customers who live in the same state as customer number 170 (Customers table). 
+	SELECT first_name, last_name, city, state_name 
+	FROM customers
+	WHERE state_name = (
+		SELECT state_name 
+		FROM customers 
+		WHERE cust_id = 2
+	);
+
+	
+--2 Display the package number, internet speed and sector number for all packages whose sector number equals to the sector number of package number 10 (Packagestable). 
+	SELECT pack_id, speed, sector_id
+	FROM packages
+	WHERE sector_id = (
+		SELECT sector_id 
+		FROM packages
+		WHERE pack_id = 103
+	);
+
+--3 Display the first name, last name and join date for all customers who joined the company after customer number 540 (Customers table). 
+	SELECT first_name, last_name, join_date
+	FROM customers
+	WHERE join_date > (
+		SELECT join_date
+		FROM customers
+		WHERE cust_id = 3
+	);
+
+--4 Display the first name, last name and join date for all customers who joined the company on the same month and on the same year as customer number 372 (Customers table). 
+	SELECT first_name, last_name, join_date
+	FROM customers
+	WHERE MONTH(join_date) = (SELECT MONTH(join_date) FROM customers WHERE cust_id = 4)
+	  AND YEAR(join_date) = (SELECT YEAR(join_date) FROM customers WHERE cust_id = 4);
+
+--5 Display the first name, last name, city, state and package number for all customers whose internet speed is “5Mbps” (Customers and Packages table). 
+	SELECT c.first_name, c.last_name, c.city, c.state_name, c.pack_id 
+	FROM customers c
+	INNER JOIN packages p ON c.pack_id = p.pack_id
+	WHERE p.speed = 50.5;
+
+--6 Display the package number, internet speed and strt_date (the date it became available) for all packages who became available on the same year as package number 7 (Packages table). 
+	SELECT pack_id, speed, strt_date
+	FROM packages
+	WHERE YEAR(strt_date) = (SELECT YEAR(strt_date) FROM packages WHERE pack_id=104);
+
+--7 Display the first name, monthly discount, package number, main phone number and secondary phone number for all customers whose sector name is Business (Customers, Packages and Sectors tables). 
+	SELECT c.first_name, c.monthly_discount, c.pack_id, c.main_phone_num, c.secondory_phone_num
+	FROM customers c
+	INNER JOIN packages p ON c.pack_id = p.pack_id
+	INNER JOIN sectors s ON p.sector_id = s.sector_id
+	WHERE s.sector_name = 'Commercial';
+
+--8 Display the first name, monthly discount and package number for all customers whose monthly payment is greater than the average monthly payment (Customers and Packages table). 
+	SELECT c.first_name, c.monthly_discount, c.pack_id
+	FROM customers c
+	INNER JOIN packages p ON c.pack_id = p.pack_id
+	WHERE monthly_payment > (
+		SELECT AVG(monthly_payment)
+		FROM packages
+	);
+
+--9 Display the first name, city, state, birthdate and monthly discount for all customers who was born on the same date as customer number 179, and whose monthly discount is greater than the monthly discount of customer number 107 (Customerstable) 
+	SELECT first_name, city, state_name, birth_date, monthly_discount
+	FROM customers
+	WHERE birth_date = (
+		SELECT birth_date
+		FROM customers
+		WHERE cust_id = 4
+	)
+	AND monthly_discount >= (
+		SELECT monthly_discount 
+		FROM customers 
+		WHERE cust_id = 4
+	);
+
+--10 Display all the data from Packages table for packages whose internet speed equals to the internet speed of package number 30, and whose monthly payment is greater than the monthly payment of package number 7 (Packages table). 
+	SELECT * FROM packages
+	WHERE speed =(
+		SELECT speed
+		FROM packages 
+		WHERE pack_id = 102
+	)
+	AND monthly_payment > (
+		SELECT monthly_payment
+		FROM packages 
+		WHERE pack_id = 101
+	);
+
+
+--11 Display the package number, internet speed, and monthly payment for all packages whose monthly payment is greater than the maximum monthly payment of packages with internet speed equals to “5Mbps” (Packages table). 
+	SELECT pack_id, speed, monthly_payment 
+	FROM packages
+	WHERE monthly_payment > (
+		SELECT MAX(monthly_payment) 
+		FROM packages
+		WHERE speed = 50.5
+	);
+
+--12 Display  the package number, internet speed and monthly payment for all packages whose monthly payment is greater than the minimum monthly payment of packages with internet speed equals to “5Mbps” (Packages table). 
+	SELECT pack_id, speed, monthly_payment 
+	FROM packages
+	WHERE monthly_payment > (
+		SELECT MIN(monthly_payment) 
+		FROM packages
+		WHERE speed = 50.5
+	);
+
+--13 Display the package number, internet speed and monthly payment for all packages whose monthly payment is lower than the minimum monthly payment of packages with internet speed equals to “5Mbps” (Packages table).
+	SELECT pack_id, speed, monthly_payment 
+	FROM packages
+	WHERE monthly_payment < (
+		SELECT MIN(monthly_payment) 
+		FROM packages
+		WHERE speed = 50.5
+	);
+
+--14 Display the first name, monthly discount and package number for all customers whose monthly discount is lower than the average monthly discount, and whose package number is the same as customer named “Kevin” 
+SELECT first_name, monthly_discount, pack_id
+FROM customers
+WHERE monthly_discount < (
+	SELECT AVG(monthly_discount )
+	FROM customers
+)
+AND pack_id IN (
+	SELECT pack_id
+	FROM Customers
+	WHERE first_name = 'Priya'
+);
