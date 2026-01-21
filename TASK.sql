@@ -1,4 +1,4 @@
-﻿CREATE TABLE pack_grades(
+﻿/*CREATE TABLE pack_grades(
 	grade_id INT PRIMARY KEY,
 	grade_name VARCHAR(100),
 	min_price FLOAT,
@@ -36,7 +36,7 @@ CREATE TABLE customers(
 	pack_id INT,
 
 	FOREIGN KEY (pack_id) REFERENCES packages(pack_id)
-);
+);*/
 
 --INSERT DATA
 INSERT INTO pack_grades (grade_id, grade_name, min_price, max_price)
@@ -519,3 +519,4 @@ AND pack_id IN (
 	FROM Customers
 	WHERE first_name = 'Priya'
 );
+
